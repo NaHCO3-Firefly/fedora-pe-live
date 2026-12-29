@@ -6,7 +6,7 @@ rm -f /etc/lightdm/lightdm.conf.d/50-live-autologin.conf
 rm -f /usr/share/applications/calamares.desktop /usr/bin/calamares-live
 rm -rf /etc/calamares
 systemctl disable livesys.service livesys-late.service 2>/dev/null || true
-systemctl enable chronyd.service 2>/dev/null || true
+systemctl enable chronyd.service bluetooth.service 2>/dev/null || true
 
 # Ensure LOCAL RTC for Windows dual-boot / China users
 cat > /etc/adjtime << 'ADJ'
@@ -15,11 +15,43 @@ cat > /etc/adjtime << 'ADJ'
 LOCAL
 ADJ
 
-# Configure Snapper cleanly when root filesystem is Btrfs with independent @snapshots subvolume
+# Detect laptop hardware: enable mate-power-manager battery tray ONLY on laptops!
+IS_LAPTOP=0
+for b in /sys/class/power_supply/BAT*; do
+  if [ -e "$b" ]; then IS_LAPTOP=1; fi
+done
+if [ "$IS_LAPTOP" -eq 0 ] && [ -r /sys/class/dmi/id/chassis_type ]; then
+  CT=$(cat /sys/class/dmi/id/chassis_type 2>/dev/null || echo 0)
+  case "$CT" in
+    8|9|10|11|14|30|31|32) IS_LAPTOP=1 ;;
+  esac
+fi
+if [ -f /etc/xdg/autostart/mate-power-manager.desktop ]; then
+  sed -i '/^Hidden=/d; /^X-MATE-Autostart-enabled=/d' /etc/xdg/autostart/mate-power-manager.desktop
+  if [ "$IS_LAPTOP" -eq 1 ]; then
+    printf "Hidden=false\nX-MATE-Autostart-enabled=true\n" >> /etc/xdg/autostart/mate-power-manager.desktop
+    echo "=== Laptop detected: enabled mate-power-manager battery tray ==="
+  else
+    printf "Hidden=true\nX-MATE-Autostart-enabled=false\n" >> /etc/xdg/autostart/mate-power-manager.desktop
+    echo "=== Desktop/VM detected (no battery): keeping mate-power-manager disabled ==="
+  fi
+fi
+
+# Copy kernel and regenerate clean non-live initramfs FIRST so snapshot #1 is bootable!
+echo "=== Generating non-live initramfs (with btrfs driver) ==="
+for kv in /lib/modules/*; do
+  if [ -f "$kv/vmlinuz" ]; then
+    kver=$(basename "$kv")
+    cp -f "$kv/vmlinuz" "/boot/vmlinuz-$kver"
+    dracut -f --no-hostonly --add-drivers "btrfs" "/boot/initramfs-$kver.img" "$kver"
+  fi
+done
+
+# Configure Snapper + grub-btrfsd cleanly when root filesystem is Btrfs
 ROOT_FS=$(findmnt -n -o FSTYPE / || true)
 ROOT_DEV=$(findmnt -n -o SOURCE / | sed 's/\[.*\]//' || true)
 if [ "$ROOT_FS" = "btrfs" ] && command -v snapper >/dev/null 2>&1; then
-  echo "=== Configuring Snapper on Btrfs ($ROOT_DEV) ==="
+  echo "=== Configuring Snapper + grub-btrfs on Btrfs ($ROOT_DEV) ==="
   if mountpoint -q /.snapshots; then
     umount /.snapshots
   fi
@@ -30,7 +62,6 @@ if [ "$ROOT_FS" = "btrfs" ] && command -v snapper >/dev/null 2>&1; then
   mkdir -p /.snapshots
   mount -t btrfs -o subvol=/@snapshots,defaults,compress=zstd:1,noatime "$ROOT_DEV" /.snapshots
   chmod 750 /.snapshots
-  # Tune snapshot retention limits
   sed -i \
     -e 's/^TIMELINE_CREATE=.*/TIMELINE_CREATE="yes"/' \
     -e 's/^TIMELINE_LIMIT_HOURLY=.*/TIMELINE_LIMIT_HOURLY="5"/' \
@@ -41,16 +72,8 @@ if [ "$ROOT_FS" = "btrfs" ] && command -v snapper >/dev/null 2>&1; then
     -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="20"/' \
     -e 's/^NUMBER_LIMIT_IMPORTANT=.*/NUMBER_LIMIT_IMPORTANT="10"/' \
     /etc/snapper/configs/root
-  systemctl enable snapper-timeline.timer snapper-cleanup.timer 2>/dev/null || true
+  systemctl enable snapper-timeline.timer snapper-cleanup.timer grub-btrfsd.service 2>/dev/null || true
   snapper --no-dbus -c root create -d "Base System (Fresh Install)" || true
 fi
 
-# Copy kernel and regenerate clean non-live initramfs (ensure btrfs driver included)
-for kv in /lib/modules/*; do
-  if [ -f "$kv/vmlinuz" ]; then
-    kver=$(basename "$kv")
-    cp -f "$kv/vmlinuz" "/boot/vmlinuz-$kver"
-    dracut -f --no-hostonly --add-drivers "btrfs" "/boot/initramfs-$kver.img" "$kver"
-  fi
-done
 rm -f /usr/libexec/fedora-pe-postinstall.sh

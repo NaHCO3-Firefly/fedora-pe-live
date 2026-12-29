@@ -1,0 +1,11 @@
+{
+  "policies": {
+    "RequestedLocales": ["zh-CN", "en-US"],
+    "ExtensionSettings": {
+      "langpack-zh-CN@firefox.mozilla.org": {
+        "installation_mode": "normal_installed",
+        "install_url": "file:///usr/lib64/firefox/browser/extensions/langpack-zh-CN@firefox.mozilla.org.xpi"
+      }
+    }
+  }
+}
