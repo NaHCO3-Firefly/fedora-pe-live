@@ -48,7 +48,7 @@ object-type='applet'
 [launcher]
 toplevel-id='toplevel1'
 plugin-type='org.valapanel.launchbar'
-launch-buttons=['caja-browser.desktop', 'pluma.desktop', 'notepad.desktop', 'mate-terminal.desktop', 'Alacritty.desktop', 'mate-calc.desktop', 'imageviewer.desktop', 'mspaint.desktop', 'switch-theme.desktop']
+launch-buttons=['org.mozilla.firefox.desktop', 'caja-browser.desktop', 'pluma.desktop', 'mate-terminal.desktop', 'eom.desktop', 'mate-calc.desktop', 'switch-theme.desktop']
 position=2
 object-type='applet'
 
@@ -87,7 +87,7 @@ position=1
 [clock]
 toplevel-id='toplevel1'
 plugin-type='org.valapanel.clock'
-clock-format=' %m/%d %a %H:%M '
+clock-format='   %H:%M%n%Y/%m/%d'
 tooltip-format='%Y-%m-%d %A %H:%M:%S'
 bold-font=false
 position=2

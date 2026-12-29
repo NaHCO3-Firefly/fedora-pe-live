@@ -1,0 +1,31 @@
+#!/bin/bash
+set -u
+
+CHOICES=$(zenity --list --checklist \
+  --title="装机必备 · 常用软件" \
+  --text="勾选需要安装的软件（使用上海交大 Flathub 国内镜像，首次安装会拉取运行时）：" \
+  --width=560 --height=420 \
+  --column="选择" --column="ID" --column="软件" --column="说明" \
+  --hide-column=2 --print-column=2 --separator=" " \
+  FALSE "com.tencent.WeChat" "微信 (WeChat)" "腾讯微信 Linux 官方版" \
+  FALSE "com.qq.QQ" "QQ" "腾讯 QQ Linux 官方版" \
+  FALSE "cn.wps.wps_365" "WPS Office 365" "中文办公套件（文字/表格/演示）" \
+  FALSE "com.visualstudio.code" "VS Code" "轻量代码编辑器" \
+  2>/dev/null) || exit 0
+
+[ -z "${CHOICES:-}" ] && exit 0
+
+mate-terminal --title="正在安装所选软件..." -- bash -c "
+set -e
+echo '=== 正在配置上海交大 Flathub 国内镜像 ==='
+if ! flatpak remotes | grep -q '^flathub'; then
+  sudo flatpak remote-add --if-not-exists flathub https://mirror.sjtu.edu.cn/flathub/flathub.flatpakrepo
+else
+  sudo flatpak remote-modify flathub --url=https://mirror.sjtu.edu.cn/flathub
+fi
+echo '=== 正在安装: $CHOICES ==='
+sudo flatpak install -y flathub $CHOICES
+echo ''
+echo '=== 全部完成！可在开始菜单中找到新安装的软件。==='
+read -r -p '按回车键关闭窗口...' _
+"
