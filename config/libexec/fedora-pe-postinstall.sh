@@ -76,4 +76,20 @@ if [ "$ROOT_FS" = "btrfs" ] && command -v snapper >/dev/null 2>&1; then
   snapper --no-dbus -c root create -d "Base System (Fresh Install)" || true
 fi
 
+
+# Ensure GRUB2 theme + Chinese font + Fedora 45 PE branding
+mkdir -p /boot/grub2/fonts /boot/grub2/themes/fedora-pe
+[ -f /usr/share/grub/unicode.pf2 ] && cp -f /usr/share/grub/unicode.pf2 /boot/grub2/fonts/unicode.pf2
+[ -d /usr/share/grub/themes/fedora-pe ] && cp -af /usr/share/grub/themes/fedora-pe/. /boot/grub2/themes/fedora-pe/
+if [ -f /etc/default/grub ]; then
+  sed -i '/^GRUB_DISTRIBUTOR=/d; /^GRUB_TERMINAL_OUTPUT=/d; /^GRUB_FONT=/d; /^GRUB_GFXMODE=/d; /^GRUB_THEME=/d' /etc/default/grub
+fi
+cat >> /etc/default/grub << 'GRUBEOF'
+GRUB_DISTRIBUTOR="Fedora 45 PE"
+GRUB_TERMINAL_OUTPUT="gfxterm"
+GRUB_FONT="/boot/grub2/fonts/unicode.pf2"
+GRUB_GFXMODE="1280x720,auto"
+GRUB_THEME="/boot/grub2/themes/fedora-pe/theme.txt"
+GRUBEOF
+
 rm -f /usr/libexec/fedora-pe-postinstall.sh

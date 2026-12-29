@@ -170,6 +170,7 @@ static void vala_panel_toplevel_finalize(GObject *obj)
 	G_OBJECT_CLASS(vala_panel_toplevel_parent_class)->finalize(obj);
 }
 
+static gboolean vp_keep_stalonetray_above(gpointer user_data);
 static void start_ui(ValaPanelToplevel *self)
 {
 	css_apply_from_resource(GTK_WIDGET(self),
@@ -213,6 +214,117 @@ static void start_ui(ValaPanelToplevel *self)
 	g_object_set(self, VP_KEY_AUTOHIDE, autohide, NULL);
 	vala_panel_toplevel_update_geometry(self);
 	self->initialized = true;
+	g_timeout_add(400, vp_keep_stalonetray_above, self);
+	g_signal_connect_swapped(self, "button-press-event", G_CALLBACK(vp_keep_stalonetray_above), self);
+	g_signal_connect_swapped(self, "button-release-event", G_CALLBACK(vp_keep_stalonetray_above), self);
+}
+
+
+#include <dlfcn.h>
+#include <gdk/gdkx.h>
+#include <string.h>
+
+typedef unsigned long X11ID;
+typedef struct {
+    void *handle;
+    unsigned long (*intern_atom)(void *, const char *, int);
+    int (*get_prop)(void *, X11ID, unsigned long, long, long, int, unsigned long,
+                    unsigned long *, int *, unsigned long *, unsigned long *, unsigned char **);
+    int (*get_wm_class)(void *, X11ID, char **, char **);
+    int (*set_transient)(void *, X11ID, X11ID);
+    int (*raise_win)(void *, X11ID);
+    int (*xfree)(void *);
+    int (*xflush)(void *);
+    int (*xfree_class)(void *);
+    int (*error_noop)(void *, void *);
+    void *(*set_err)(void *);
+    int (*sync)(void *, int);
+} X11Api;
+
+static int vp_x11_err_ignore(void *d, void *e) { (void)d; (void)e; return 0; }
+
+static gboolean vp_keep_stalonetray_above(gpointer user_data)
+{
+    GtkWidget *w = GTK_WIDGET(user_data);
+    if (!GTK_IS_WINDOW(w) || !gtk_widget_get_realized(w))
+        return G_SOURCE_CONTINUE;
+    GdkDisplay *gdpy = gtk_widget_get_display(w);
+    if (!GDK_IS_X11_DISPLAY(gdpy))
+        return G_SOURCE_REMOVE;
+    GdkWindow *gw = gtk_widget_get_window(w);
+    if (!gw)
+        return G_SOURCE_CONTINUE;
+
+    static X11Api api = {0};
+    static int tried = 0;
+    if (!tried) {
+        tried = 1;
+        api.handle = dlopen("libX11.so.6", RTLD_LAZY);
+        if (api.handle) {
+            api.intern_atom = dlsym(api.handle, "XInternAtom");
+            api.get_prop = dlsym(api.handle, "XGetWindowProperty");
+            api.set_transient = dlsym(api.handle, "XSetTransientForHint");
+            api.raise_win = dlsym(api.handle, "XRaiseWindow");
+            api.xfree = dlsym(api.handle, "XFree");
+            api.xflush = dlsym(api.handle, "XFlush");
+            api.set_err = dlsym(api.handle, "XSetErrorHandler");
+            api.sync = dlsym(api.handle, "XSync");
+        }
+    }
+    if (!api.handle || !api.intern_atom || !api.get_prop || !api.set_transient || !api.raise_win || !api.xfree || !api.xflush)
+        return G_SOURCE_REMOVE;
+
+    void *dpy = GDK_DISPLAY_XDISPLAY(gdpy);
+    X11ID root = GDK_WINDOW_XID(gdk_screen_get_root_window(gdk_display_get_default_screen(gdpy)));
+    X11ID panel_xid = GDK_WINDOW_XID(gw);
+
+    unsigned long stack_atom = api.intern_atom(dpy, "_NET_CLIENT_LIST_STACKING", 0);
+    unsigned long wm_class_atom = api.intern_atom(dpy, "WM_CLASS", 0);
+    unsigned long actual_type = 0;
+    int actual_fmt = 0;
+    unsigned long nitems = 0, bytes_after = 0;
+    unsigned char *data = NULL;
+
+    void *old_h = api.set_err ? api.set_err(vp_x11_err_ignore) : NULL;
+    if (api.get_prop(dpy, root, stack_atom, 0, 1024, 0, 0,
+                     &actual_type, &actual_fmt, &nitems, &bytes_after, &data) == 0 && data && actual_fmt == 32) {
+        unsigned long *wins = (unsigned long *)data;
+        long panel_idx = -1, tray_idx = -1;
+        X11ID tray_xid = 0;
+        for (unsigned long i = 0; i < nitems; i++) {
+            if (wins[i] == panel_xid) {
+                panel_idx = (long)i;
+            } else {
+                unsigned long ct = 0, cn = 0, cb = 0;
+                int cf = 0;
+                unsigned char *cd = NULL;
+                if (api.get_prop(dpy, wins[i], wm_class_atom, 0, 64, 0, 0,
+                                 &ct, &cf, &cn, &cb, &cd) == 0 && cd) {
+                    if (cn > 0 && strstr((const char *)cd, "stalonetray") != NULL) {
+                        tray_idx = (long)i;
+                        tray_xid = wins[i];
+                    }
+                    api.xfree(cd);
+                }
+            }
+        }
+        if (tray_xid && panel_idx >= 0 && tray_idx < panel_idx) {
+            api.set_transient(dpy, tray_xid, panel_xid);
+            api.raise_win(dpy, tray_xid);
+            api.xflush(dpy);
+        } else if (tray_xid) {
+            static X11ID last_linked = 0;
+            if (last_linked != tray_xid) {
+                api.set_transient(dpy, tray_xid, panel_xid);
+                api.xflush(dpy);
+                last_linked = tray_xid;
+            }
+        }
+        api.xfree(data);
+    }
+    if (api.sync) api.sync(dpy, 0);
+    if (api.set_err && old_h) api.set_err(old_h);
+    return G_SOURCE_CONTINUE;
 }
 
 static void init_actions(ValaPanelToplevel *self, bool use_internal_values)

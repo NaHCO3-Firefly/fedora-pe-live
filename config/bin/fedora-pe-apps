@@ -4,7 +4,7 @@ set -u
 CHOICES=$(zenity --list --checklist \
   --title="装机必备 · 常用软件" \
   --text="勾选需要安装的软件（使用上海交大 Flathub 国内镜像，首次安装会拉取运行时）：" \
-  --width=560 --height=420 \
+  --width=560 --height=420 --ok-label="安装" --cancel-label="取消" \
   --column="选择" --column="ID" --column="软件" --column="说明" \
   --hide-column=2 --print-column=2 --separator=" " \
   FALSE "com.tencent.WeChat" "微信 (WeChat)" "腾讯微信 Linux 官方版" \

@@ -31,20 +31,20 @@ class Sound: Applet
     private Gtk.Menu create_menu()
     {
         var menu = new Gtk.Menu();
-        menu.append(create_command_item("Network Connections(_W)", "nm-connection-editor"));
-        menu.append(create_command_item("Network Setup (TUI)(_P)", "mate-terminal -e nmtui"));
-        menu.append(create_command_item("Network Refresh(_R)", "sh -c 'nmcli networking off && sleep 1 && nmcli networking on'"));
+        menu.append(create_command_item("网络连接(_W)", "nm-connection-editor"));
+        menu.append(create_command_item("网络设置 (命令行)(_P)", "mate-terminal -e nmtui"));
+        menu.append(create_command_item("刷新当前网络(_R)", "sh -c 'nmcli networking off && sleep 1 && nmcli networking on'"));
         menu.append(new SeparatorMenuItem());
-        menu.append(create_description_item("Battery Remain:"));
-        battery_item = create_description_item("  - Not detected");
+        menu.append(create_description_item("电量剩余："));
+        battery_item = create_description_item("  - 未检测到电池");
         menu.append(battery_item);
         menu.append(new SeparatorMenuItem());
-        menu.append(create_command_item("Input Method Preference(_I)", "fcitx-configtool"));
+        menu.append(create_command_item("输入法设置(_I)", "fcitx-configtool"));
         menu.append(new SeparatorMenuItem());
-        menu.append(create_description_item("Volume Down => Alt + 9"));
-        menu.append(create_description_item("Volume Up => Alt + 0"));
+        menu.append(create_description_item("音量调小：Alt + 9"));
+        menu.append(create_description_item("音量调大：Alt + 0"));
         menu.append(new SeparatorMenuItem());
-        menu.append(create_command_item("Sound Preference(_S)", "pavucontrol -t 3"));
+        menu.append(create_command_item("声音首选项(_S)", "pavucontrol -t 3"));
         menu.show_all();
         return menu;
     }
