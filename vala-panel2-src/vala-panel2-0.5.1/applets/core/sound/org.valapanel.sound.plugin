@@ -1,0 +1,5 @@
+[Plugin]
+Name=Sound Control
+Name[zh_CN]=音量控制
+Description=Sound and Volume settings
+Expandable=true

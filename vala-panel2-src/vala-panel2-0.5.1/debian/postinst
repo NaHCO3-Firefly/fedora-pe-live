@@ -1,0 +1,13 @@
+#!/bin/sh -e
+
+if [ ! -e /usr/bin/mate-desktop-item-edit ]; then
+  /bin/echo -e "exec mate-session-properties" > /usr/bin/mate-desktop-item-edit
+  chmod a+x /usr/bin/mate-desktop-item-edit
+fi
+
+cd /usr/share/glib-2.0/schemas && glib-compile-schemas .
+
+ln -s /usr/share/vala-panel/libwnck-3.0.mo /usr/share/locale/zh_CN/LC_MESSAGES/libwnck-3.0.mo >/dev/null 2>&1 || true
+
+# To avoid config not triggered for the 1st time
+/usr/bin/update-classic-config >/dev/null 2>&1 || true

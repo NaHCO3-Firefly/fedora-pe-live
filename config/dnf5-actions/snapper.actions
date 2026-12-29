@@ -1,0 +1,2 @@
+pre_transaction::::/usr/libexec/dnf5-snapper-hook pre
+post_transaction::::/usr/libexec/dnf5-snapper-hook post

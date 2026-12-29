@@ -1,0 +1,3 @@
+[Profile]
+IMName=fcitx-keyboard-us
+EnabledIMList=fcitx-keyboard-us:True,pinyin:True

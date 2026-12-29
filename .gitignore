@@ -1,0 +1,16 @@
+# Build caches, rootfs, ISOs, VM images, logs
+rootfs/
+fedora-cache/
+iso-out/
+vala-panel2-out/
+deb-inspect/
+themes-ext/
+*.iso
+*.img
+*.vmdk
+*.vmem
+*.lck
+*.nvram
+*.log
+*.tmp
+__pycache__/
