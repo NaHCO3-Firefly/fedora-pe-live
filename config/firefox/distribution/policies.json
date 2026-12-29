@@ -1,6 +1,35 @@
 {
   "policies": {
     "RequestedLocales": ["zh-CN", "en-US"],
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "NoDefaultBookmarks": true,
+    "DontCheckDefaultBrowser": true,
+    "Preferences": {
+      "datareporting.policy.dataSubmissionPolicyBypassNotification": {
+        "Value": true,
+        "Status": "locked"
+      },
+      "datareporting.policy.firstRunURL": {
+        "Value": "",
+        "Status": "locked"
+      },
+      "browser.aboutwelcome.enabled": {
+        "Value": false,
+        "Status": "default"
+      }
+    },
+    "Homepage": {
+      "URL": "about:home",
+      "StartPage": "homepage"
+    },
+    "ManagedBookmarks": [
+      { "toplevel_name": "常用网站" },
+      { "name": "必应搜索", "url": "https://cn.bing.com" },
+      { "name": "哔哩哔哩", "url": "https://www.bilibili.com" },
+      { "name": "中科大开源镜像站", "url": "https://mirrors.ustc.edu.cn" },
+      { "name": "Fedora 45 PE 仓库", "url": "https://cnb.cool/yxlnotfound/fedora-live" }
+    ],
     "ExtensionSettings": {
       "langpack-zh-CN@firefox.mozilla.org": {
         "installation_mode": "normal_installed",

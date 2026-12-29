@@ -213,7 +213,7 @@ GMenuModel *menu_maker_create_main_menu(bool as_submenus, const char *icon_str)
 	}
 	else
 	{
-		g_menu_append(menu, _("Vala Panel - " VERSION), "foo.improper-action");
+		g_menu_append(menu, "Fedora 45 PE", "foo.improper-action");
 		g_menu_append_section(menu, NULL, apps);
 		g_menu_append_submenu(section, _("Places"), places);
 		g_menu_append_section(menu, NULL, G_MENU_MODEL(section));
