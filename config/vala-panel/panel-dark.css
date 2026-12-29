@@ -1,0 +1,29 @@
+.-panel-transparent,
+window.background.vala-panel,
+.vala-panel {
+    background-color: #141a24;
+    background-image: none;
+    color: #f0f4f9;
+    border-top: 1px solid #263244;
+}
+.-panel-launch-button,
+.-panel-icon-button {
+    color: #f0f4f9;
+    border-radius: 3px;
+    margin-left: 3px;
+    margin-right: 3px;
+    padding: 2px 6px;
+    min-width: 34px;
+}
+.-panel-button {
+    color: #f0f4f9;
+    border-radius: 3px;
+    margin-left: 2px;
+    margin-right: 2px;
+    padding: 2px 5px;
+}
+.-panel-launch-button:hover,
+.-panel-icon-button:hover,
+.-panel-button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}

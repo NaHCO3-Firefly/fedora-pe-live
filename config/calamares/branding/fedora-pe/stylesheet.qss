@@ -1,0 +1,6 @@
+#sidebarMenuApp {
+    color: #c8d6e5;
+}
+#aboutButton, #debugButton {
+    color: #c8d6e5;
+}

@@ -1,0 +1,68 @@
+#!/bin/bash
+set -e
+STATE_FILE="$HOME/.config/fedora-pe-theme"
+CUR=$(cat "$STATE_FILE" 2>/dev/null || echo "dark")
+TARGET="${1:-toggle}"
+if [ "$TARGET" = "toggle" ]; then
+  if [ "$CUR" = "dark" ]; then TARGET="light"; else TARGET="dark"; fi
+fi
+
+VP_CONF="$HOME/.config/vala-panel/default"
+TRAY_RC="$HOME/.stalonetrayrc"
+mkdir -p "$HOME/.config/gtk-3.0"
+if [ "$TARGET" = "light" ]; then
+  gsettings set org.mate.interface gtk-theme 'Windows-10'
+  gsettings set org.mate.interface icon-theme 'Papirus-Light'
+  gsettings set org.mate.Marco.general theme 'Windows-10'
+  gsettings set org.mate.peripherals-mouse cursor-theme 'DMZ-Black'
+  gsettings set org.mate.background picture-filename '/usr/share/backgrounds/win10-light.jpg'
+  cat > "$HOME/.config/gtk-3.0/gtk.css" << 'CSS'
+.caja-desktop-window .caja-canvas-item {
+    color: #18202c;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+CSS
+  if [ -f "$VP_CONF" ]; then
+    sed -i "s|^is-dark=.*|is-dark=false|; s|^css=.*|css='/usr/share/ubuntu-classic/panel-light.css'|; s|^font-color=.*|font-color='rgb(24,32,44)'|; s|^background-color=.*|background-color='rgb(233,239,247)'|" "$VP_CONF"
+  fi
+  if [ -f "$TRAY_RC" ]; then
+    sed -i 's|^background .*|background "#e9eff7"|' "$TRAY_RC"
+  fi
+  echo "light" > "$STATE_FILE"
+else
+  gsettings set org.mate.interface gtk-theme 'Windows-10-Dark'
+  gsettings set org.mate.interface icon-theme 'Papirus-Dark'
+  gsettings set org.mate.Marco.general theme 'Windows-10-Dark'
+  gsettings set org.mate.peripherals-mouse cursor-theme 'DMZ-White'
+  gsettings set org.mate.background picture-filename '/usr/share/backgrounds/win10-dark.jpg'
+  cat > "$HOME/.config/gtk-3.0/gtk.css" << 'CSS'
+.caja-desktop-window .caja-canvas-item {
+    color: #f4f7fb;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+CSS
+  if [ -f "$VP_CONF" ]; then
+    sed -i "s|^is-dark=.*|is-dark=true|; s|^css=.*|css='/usr/share/ubuntu-classic/panel-dark.css'|; s|^font-color=.*|font-color='rgb(240,244,249)'|; s|^background-color=.*|background-color='rgb(20,26,36)'|" "$VP_CONF"
+  fi
+  if [ -f "$TRAY_RC" ]; then
+    sed -i 's|^background .*|background "#141a24"|' "$TRAY_RC"
+  fi
+  echo "dark" > "$STATE_FILE"
+fi
+marco-message reload-theme >/dev/null 2>&1 || true
+if pgrep -x caja >/dev/null 2>&1; then
+  caja -q >/dev/null 2>&1 || true
+  sleep 0.2
+  nohup caja --force-desktop -n >/dev/null 2>&1 &
+fi
+if pgrep -x vala-panel >/dev/null 2>&1; then
+  pkill -x vala-panel || true
+  sleep 0.2
+  nohup vala-panel >/dev/null 2>&1 &
+fi
+if pgrep -x stalonetray >/dev/null 2>&1; then
+  pkill -x stalonetray || true
+  sleep 0.5
+  nohup stalonetray >/dev/null 2>&1 &
+fi
+command -v notify-send >/dev/null 2>&1 && notify-send "主题已切换" "当前模式：$([ "$TARGET" = "dark" ] && echo "暗色主题" || echo "亮色主题")" || true

@@ -1,0 +1,17 @@
+#!/bin/bash
+[ -f /etc/snapper/configs/root ] || exit 0
+case "${1:-}" in
+  pre)
+    snapper --no-dbus -c root create -t pre -c number --cleanup-algorithm number -d "dnf5 transaction" > /run/dnf5-snapper-pre.id 2>/dev/null || true
+    ;;
+  post)
+    if [ -f /run/dnf5-snapper-pre.id ]; then
+      pre=$(cat /run/dnf5-snapper-pre.id 2>/dev/null || true)
+      rm -f /run/dnf5-snapper-pre.id
+      if [ -n "$pre" ]; then
+        snapper --no-dbus -c root create -t post --pre-number "$pre" -c number --cleanup-algorithm number -d "dnf5 transaction" 2>/dev/null || true
+      fi
+    fi
+    ;;
+esac
+exit 0
