@@ -4,7 +4,7 @@ rm -f /.liveimg-configured
 rm -f /etc/sudoers.d/live
 rm -f /etc/lightdm/lightdm.conf.d/50-live-autologin.conf
 rm -f /usr/share/applications/calamares.desktop /usr/bin/calamares-live
-rm -rf /etc/calamares
+rm -rf /etc/calamares /etc/calamares-online /etc/fedora-pe /usr/bin/fedora-pe-install-chooser /usr/libexec/fedora-pe-netinstall.sh
 systemctl disable livesys.service livesys-late.service 2>/dev/null || true
 systemctl enable chronyd.service bluetooth.service 2>/dev/null || true
 

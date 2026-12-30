@@ -1,0 +1,31 @@
+#!/bin/bash
+export QT_QPA_PLATFORM=xcb
+export QT_STYLE_OVERRIDE=Fusion
+export QT_IM_MODULE=fcitx
+export XMODIFIERS=@im=fcitx
+
+MODE=""
+EXTRA_ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --offline) MODE="offline" ;;
+    --online)  MODE="online" ;;
+    *) EXTRA_ARGS+=("$arg") ;;
+  esac
+done
+
+if [ -z "$MODE" ]; then
+  if [ -n "${DISPLAY:-}" ] && [ -x /usr/bin/fedora-pe-install-chooser ]; then
+    MODE=$(/usr/bin/fedora-pe-install-chooser) || exit 0
+  else
+    MODE="offline"
+  fi
+fi
+
+CONF_ARGS=()
+if [ "$MODE" = "online" ]; then
+  CONF_ARGS=(-c /etc/calamares-online)
+fi
+
+exec sudo --preserve-env=DISPLAY,XAUTHORITY,DBUS_SESSION_BUS_ADDRESS,LANG,LC_ALL,QT_QPA_PLATFORM,QT_STYLE_OVERRIDE,QT_IM_MODULE,XMODIFIERS \
+  /usr/bin/calamares "${CONF_ARGS[@]}" "${EXTRA_ARGS[@]}"
