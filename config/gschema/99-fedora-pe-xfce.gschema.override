@@ -1,0 +1,17 @@
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Windows-10-Dark'
+icon-theme='Papirus-Dark'
+font-name='WenQuanYi Micro Hei 10'
+document-font-name='WenQuanYi Micro Hei 10'
+monospace-font-name='WenQuanYi Micro Hei Mono 10'
+
+[org.xfce.mousepad.preferences.view]
+color-scheme='oblivion'
+show-line-numbers=true
+auto-indent=true
+highlight-current-line=true
+match-braces=true
+tab-width=4
+font-name='WenQuanYi Micro Hei Mono 10'
+use-default-monospace-font=false

@@ -1,0 +1,7 @@
+[Configuration]
+FontName=WenQuanYi Micro Hei Mono 10
+ColorBackground=#141a24
+ColorForeground=#e2e8f0
+ScrollingBar=TERMINAL_SCROLLBAR_RIGHT
+MiscAlwaysShowTabs=FALSE
+MiscMenubarDefault=TRUE

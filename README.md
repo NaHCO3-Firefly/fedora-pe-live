@@ -1,34 +1,40 @@
-# Fedora 45 PE Live
+# Fedora 45 PE
 
-轻量级自定义 **Fedora 45 (`x86_64`)** Live 与可安装桌面系统构建工作区（WSL + Podman 容器构建，原生 `dracut-live` + `grub2` UEFI/BIOS 混合引导 + `Calamares 3.3.14` 图形安装器）。
+轻量、开箱即用的简体中文 Linux Live 与可安装系统，基于 **Fedora 45**（内核 `7.3.11-300.fc45.x86_64`）与 **XFCE 4.20** 桌面，搭配完整 **Papirus** 亮/暗双图标主题与自定义玻璃壁纸。
 
-## 主要特性
+## 当前版本：`v7.0.2`（本地构建验证）
 
-- **底层与引导**：Fedora 45 + USTC 镜像源 + `dracut-live` + `LiveOS/squashfs.img` (`zstd -6`) + `grub2` UEFI/BIOS 混合 ISO（约 `1213 MiB`）。
-- **自定义 GRUB2 主题**：基于 `catppuccin/grub` 改造的 `fedora-pe` 主题（暗色玻璃壁纸、纯白 `f` Logo、蓝条高亮、`Unifont` 中文菜单与倒计时），**Live ISO 与安装后的硬盘系统共用**；修复 `/etc/grub.d/10_linux` 使主菜单显示 `Fedora 45 PE`。
-- **轻量桌面与完整中文**：MATE 核心 + 原生编译的补丁版 `vala-panel2`（菜单标题 `Fedora 45 PE`、全中文音量/网络菜单、置顶保活 `stalonetray` 不被点击压盖）；修复容器基础镜像 `%_install_langs en_US` 限制，补齐桌面与核心 RPM 简体中文翻译（`zh_CN` `.mo` 文件 `3 → 65` 个）。
-- **双套主题、图标与输入法皮肤**：
-  - 亮/暗双主题一键切换（`/usr/bin/switch-theme`），**切换时不杀 Caja 文件管理器窗口**，同步 GTK3/GTK4、Firefox `color-scheme`、Pluma 配色、亮色白底通知弹窗、`.caja-desktop` 图标文字高对比度与输入法皮肤。
-  - 完整 `Papirus` / `Papirus-Light` / `Papirus-Dark` 图标与双套自定义壁纸。
-  - 自定义 **`fcitx` v4 拼音皮肤**（`fedora-pe-dark` / `fedora-pe-light`，含自定义 `[拼]`/`[EN]` 托盘图标、`文泉驿微米黑` 14pt、实心 `1px` 细边框适配非合成 X11 无黑角），默认精简输入法列表使 `Ctrl+Space` 一次切换中/英。
-- **经典任务栏与托盘**：双行居中时钟（`HH:MM / YYYY/MM/DD`）；轻量 `stalonetray` 显示输入法、网络、蓝牙图标；安装时自动探测是否为笔记本（电池 / DMI `chassis_type`），仅笔记本启用 `mate-power-manager`。
-- **面向中国用户默认配置**：`zh_CN.UTF-8`、`Asia/Shanghai`、`LOCAL` 硬件时钟、USTC `dnf5` 源、8 个中文标准 XDG 用户目录、`ntfs-3g` / `exfatprogs`、`zram-generator`（`ram/2`, `zstd`）、`chrony` 国内 NTP（安装后启用）。
-- **精简实用软件**：
-  - **Firefox**（`zh-CN` 语言包，秒开 `about:home`，移除首次隐私声明页签与默认外文书签，内置 `常用网站` 书签夹与百度搜索）
-  - `MATE 终端`、`Pluma`、`eom`、`mpv`、`pavucontrol`、`bluez` / `blueman`、`libva-intel-media-driver`、`application/pdf` 默认 Firefox 打开
-  - **`装机必备`（`fedora-pe-apps`）**：基于 `flatpak` + 上海交大 Flathub 国内镜像 + `zenity`（中文「安装/取消」按钮），一键勾选微信、QQ、WPS Office 365、VS Code
-- **Btrfs 独立子卷、Snapper 快照与开机回滚**：
-  - 默认 `Btrfs`（`compress=zstd:1,noatime`），独立子卷 `@` → `/`、`@home` → `/home`、`@snapshots` → `/.snapshots`（修复 Calamares 3.3.14 `fstab/main.py` 区分 `Btrfs`/`btrfs` 大小写导致漏写子卷的 bug）
-  - 集成 `snapper`、`btrfs-assistant`、`libdnf5-plugin-actions` 与 **`grub-btrfs`**（「Fedora 45 PE 快照回滚」）
-  - 安装后先执行 `dracut` 生成非 Live `initramfs`（含 `btrfs` 驱动），再拍初始快照 `#1`，确保初始快照可直接引导
+### 核心特性
+- **XFCE 4.20 轻量桌面（从 MATE 完整迁移）**
+  - 原生 `xfwm4` 窗口装饰（窗口左上角真实应用图标 + 右上角平直 `— □ ×`）
+  - 统一 `42px` 任务栏、`WhiskerMenu` 开始菜单（`Super_L` 唤起，带搜索与收藏夹）
+  - `Windows-10` / `Windows-10-Dark` GTK3 主题 + 完整 `Papirus` / `Papirus-Light` / `Papirus-Dark` 图标 + `switch-theme` 一键无感切换亮/暗模式（联动壁纸、Firefox、Mousepad、终端、`fcitx` 皮肤）
+- **简体中文开箱即用**
+  - 全量 `zh_CN` 语言包（`%_install_langs C:en:en_US:zh:zh_CN:zh_CN.UTF-8`）
+  - `fcitx` v4 拼音亮/暗双皮肤 + 蓝底圆角 `[中]` / `[EN]` 托盘图标，`Ctrl+Space` 一键切换
+  - 桌面右键 **`在此打开终端`**；`设置管理器` 整合 **`声音`**、**`蓝牙管理器`**、**`网络连接`**、**`系统备份与还原`** 与 **`文件管理设置`**，隐藏技术向 `设置编辑器`
+  - 内置 **`装机必备`**（GTK3 原生界面，13 款国内 Flathub 常用软件）
+  - 预装图标首次登录自动标记受信任（安全白名单校验 SHA-256），双击零弹窗直开
+- **直压 `zstd -12 1M` SquashFS + Btrfs 快照与回滚**
+  - 直接从 `/target` 生成 `LiveOS/squashfs.img`（`zstd -12 -b 1M`），取消嵌套 `ext4` 镜像
+  - Calamares `unpackfs` 直接解包 `squashfs.img`；全盘 Btrfs 自动划分独立子卷 `/@`、`/@home`、`/@snapshots`（回滚系统不丢 `/@home` 个人文件）
+  - 预装 `snapper` + `grub-btrfs` + 自定义 **GRUB2** 中文主题 + **`dnf5-snapper-hook`**（每次 `dnf5` 自动成对创建 `pre`/`post` 快照，优先走 D-Bus 同步 `snapperd`）
+  - `grub-btrfs` 自动注入 **`systemd.volatile=overlay`**，重启进入只读快照可直进完整可写 XFCE 桌面且不污染原快照
+  - 安装时自动识别笔记本/台式机，仅在笔记本启用 `xfce4-power-manager` 电池托盘
 
-## 目录结构
+## 实测数据（VMware UEFI）
+| 指标 | MATE `v6.4.3` | XFCE `v7.0` | XFCE `v7.0.2` |
+| --- | --- | --- | --- |
+| ISO 大小 | `1213.22 MiB` | `1099.76 MiB` | **`1099.77 MiB`** |
+| 硬盘冷启动 | `12.85s` | `12.69s` | **`10.72s`（回滚后）/ `12.25s`** |
+| 失败服务 | `0` | `0` | **`0`** |
 
-- `scripts/`：各阶段构建与审计脚本（`build_vp2.sh`、`02_build_iso.sh`、`02_build_iso_v641.sh`、`gen_fcitx_skins.py`、`09_build_v6_4.sh`、`09b_finish_v6_4.sh`、`10_polish_v6_4_1.sh`、`11_add_live_grub_theme.sh` 等）。
-- `config/`：Calamares 配置与品牌主题、`vala-panel2` 配置/CSS、`stalonetrayrc`、`fcitx` 配置、`firefox` 策略、`grub` (`10_linux`)、`grub-btrfs`、`rpm` 语言宏、`applications`、`autostart`、`fedora-pe-apps`、`switch-theme`、`dnf5` Snapper 钩子、安装后脚本。
-- `assets/`：双套桌面壁纸（`backgrounds/`）、双套 `fcitx` 皮肤（`fcitx-skins/`）、GRUB2 主题（`grub-theme-fedora-pe/`）。
-- `vala-panel2-src/`：适配 Fedora 45 并打好补丁的 `vala-panel2 0.5.1` 源码。
+- 当前本地 ISO：`fedora-pe-live-x86_64.iso`（`1153189888` bytes）
+- SHA256：`bd3ffb37c0eb30c5fcff592cb075021fc36fd835c8ce7ffe045a53a9607e2d1a`
 
-## 说明
+## 目录说明
+- `config/`：XFCE4、Thunar、Calamares、LightDM、fcitx、应用菜单、桌面白名单脚本、主题 CSS 覆写、`dnf5-snapper-hook`、`grub-btrfs` 配置等
+- `assets/`：亮/暗壁纸、GRUB2 主题、`fcitx` 皮肤与 `[中]` 托盘图标
+- `scripts/`：ISO 构建脚本（`02_build_iso_v644.sh`）及迁移与维护脚本（`xfce_02_*.sh` ~ `snap_fix_rootfs_v702.sh`）
 
-- 本仓库仅包含构建脚本、配置、素材与补丁源码，不包含构建缓存（`fedora-cache/`）、`rootfs/`、VM 磁盘和 `.iso` 成品。
+> 本仓库仅记录本地构建配置，不含镜像文件与任何凭证。

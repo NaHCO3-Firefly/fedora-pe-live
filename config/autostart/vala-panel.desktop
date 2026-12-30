@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Vala Panel
-Exec=vala-panel
-OnlyShowIn=MATE;
-NoDisplay=true
-X-MATE-Autostart-Phase=Applications
-X-MATE-Autostart-Notify=false
-X-MATE-AutoRestart=true

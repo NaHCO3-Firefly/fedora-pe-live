@@ -1,31 +1,188 @@
-#!/bin/bash
-set -u
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import subprocess
+import sys
+import gi
 
-CHOICES=$(zenity --list --checklist \
-  --title="装机必备 · 常用软件" \
-  --text="勾选需要安装的软件（使用上海交大 Flathub 国内镜像，首次安装会拉取运行时）：" \
-  --width=560 --height=420 --ok-label="安装" --cancel-label="取消" \
-  --column="选择" --column="ID" --column="软件" --column="说明" \
-  --hide-column=2 --print-column=2 --separator=" " \
-  FALSE "com.tencent.WeChat" "微信 (WeChat)" "腾讯微信 Linux 官方版" \
-  FALSE "com.qq.QQ" "QQ" "腾讯 QQ Linux 官方版" \
-  FALSE "cn.wps.wps_365" "WPS Office 365" "中文办公套件（文字/表格/演示）" \
-  FALSE "com.visualstudio.code" "VS Code" "轻量代码编辑器" \
-  2>/dev/null) || exit 0
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
 
-[ -z "${CHOICES:-}" ] && exit 0
+APPS = [
+    ("com.tencent.WeChat", "微信 (WeChat)", "聊天与办公 · 约 224 MB", "appimagekit-wewechat"),
+    ("com.qq.QQ", "QQ", "聊天与文件传输 · 约 198 MB", "internet-chat"),
+    ("cn.wps.wps_365", "WPS Office 365", "文字 / 表格 / 演示 · 约 812 MB", "wps-office-wpsmain"),
+    ("org.libreoffice.LibreOffice", "LibreOffice", "开源办公套件 · 约 319 MB", "libreoffice-startcenter"),
+    ("com.google.Chrome", "Google Chrome", "主流网页浏览器 · 约 154 MB", "google-chrome"),
+    ("com.tencent.wemeet", "腾讯会议", "视频会议与网课 · 约 195 MB", "camera-web"),
+    ("com.netease.CloudMusic", "网易云音乐", "在线听歌 · 约 130 MB", "multimedia-audio-player"),
+    ("com.baidu.NetDisk", "百度网盘", "云盘下载与同步 · 约 230 MB", "folder-cloud"),
+    ("com.visualstudio.code", "VS Code", "轻量代码编辑器 · 约 258 MB", "code"),
+    ("org.flameshot.Flameshot", "Flameshot 截图", "贴图与标注截图 · 约 3 MB", "applets-screenshooter"),
+    ("org.videolan.VLC", "VLC 播放器", "万能视频播放器 · 约 55 MB", "vlc"),
+    ("org.gimp.GIMP", "GIMP 图像编辑", "修图与图像处理 · 约 98 MB", "gimp"),
+    ("com.obsproject.Studio", "OBS 录屏直播", "屏幕录制与推流 · 约 216 MB", "obs"),
+]
 
-mate-terminal --title="正在安装所选软件..." -- bash -c "
+
+def get_installed_ids():
+    try:
+        out = subprocess.check_output(
+            ["flatpak", "list", "--app", "--columns=application"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return {line.strip() for line in out.splitlines() if line.strip()}
+    except Exception:
+        return set()
+
+
+class AppInstaller(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="装机必备 · 常用软件")
+        self.set_default_size(580, 520)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_name("system-software-install")
+        self.set_border_width(14)
+
+        self.installed = get_installed_ids()
+        self.checks = {}
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.add(root)
+
+        title = Gtk.Label()
+        title.set_markup("<span size='large' weight='bold'>装机必备 · 常用软件</span>")
+        title.set_halign(Gtk.Align.START)
+        root.pack_start(title, False, False, 0)
+
+        desc = Gtk.Label(
+            label="勾选想安装的常用软件（走国内高速源下载，首次安装会自动补齐运行环境）："
+        )
+        desc.set_halign(Gtk.Align.START)
+        desc.set_line_wrap(True)
+        root.pack_start(desc, False, False, 0)
+
+        search = Gtk.SearchEntry()
+        search.set_placeholder_text("搜索软件名称...")
+        root.pack_start(search, False, False, 0)
+
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_shadow_type(Gtk.ShadowType.IN)
+        root.pack_start(scroller, True, True, 0)
+
+        listbox = Gtk.ListBox()
+        listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        scroller.add(listbox)
+
+        self.rows = []
+        for app_id, name, subtitle, icon_name in APPS:
+            row = Gtk.ListBoxRow()
+            row.set_activatable(False)
+            hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            hbox.set_margin_top(6)
+            hbox.set_margin_bottom(6)
+            hbox.set_margin_start(8)
+            hbox.set_margin_end(8)
+
+            cb = Gtk.CheckButton()
+            if app_id in self.installed:
+                cb.set_sensitive(False)
+            self.checks[app_id] = cb
+            hbox.pack_start(cb, False, False, 0)
+
+            icon = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.LARGE_TOOLBAR)
+            if not Gtk.IconTheme.get_default().has_icon(icon_name):
+                icon = Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.LARGE_TOOLBAR)
+            hbox.pack_start(icon, False, False, 0)
+
+            vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            lbl_name = Gtk.Label()
+            lbl_name.set_markup(f"<b>{name}</b>")
+            lbl_name.set_halign(Gtk.Align.START)
+            lbl_sub = Gtk.Label(label=subtitle)
+            lbl_sub.set_halign(Gtk.Align.START)
+            lbl_sub.get_style_context().add_class("dim-label")
+            vbox.pack_start(lbl_name, False, False, 0)
+            vbox.pack_start(lbl_sub, False, False, 0)
+            hbox.pack_start(vbox, True, True, 0)
+
+            if app_id in self.installed:
+                badge = Gtk.Label(label="已安装")
+                badge.get_style_context().add_class("dim-label")
+                hbox.pack_end(badge, False, False, 4)
+
+            row.add(hbox)
+            listbox.add(row)
+            self.rows.append((row, f"{name} {subtitle} {app_id}".lower()))
+
+        def on_search_changed(entry):
+            q = entry.get_text().strip().lower()
+            for r, text in self.rows:
+                r.set_visible((not q) or (q in text))
+
+        search.connect("changed", on_search_changed)
+
+        btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.status_lbl = Gtk.Label(label="尚未勾选软件")
+        self.status_lbl.set_halign(Gtk.Align.START)
+        btns.pack_start(self.status_lbl, True, True, 0)
+
+        cancel_btn = Gtk.Button(label="取消")
+        cancel_btn.set_size_request(88, 34)
+        cancel_btn.connect("clicked", Gtk.main_quit)
+        btns.pack_start(cancel_btn, False, False, 0)
+
+        self.install_btn = Gtk.Button(label="立即安装")
+        self.install_btn.set_size_request(110, 34)
+        self.install_btn.set_sensitive(False)
+        self.install_btn.get_style_context().add_class("suggested-action")
+        self.install_btn.connect("clicked", self.on_install)
+        btns.pack_start(self.install_btn, False, False, 0)
+
+        root.pack_start(btns, False, False, 0)
+
+        for cb in self.checks.values():
+            cb.connect("toggled", self.on_toggle)
+
+        self.connect("destroy", Gtk.main_quit)
+
+    def selected_ids(self):
+        return [aid for aid, cb in self.checks.items() if cb.get_sensitive() and cb.get_active()]
+
+    def on_toggle(self, _btn):
+        sel = self.selected_ids()
+        if sel:
+            self.status_lbl.set_text(f"已选 {len(sel)} 款软件")
+            self.install_btn.set_sensitive(True)
+        else:
+            self.status_lbl.set_text("尚未勾选软件")
+            self.install_btn.set_sensitive(False)
+
+    def on_install(self, _btn):
+        sel = self.selected_ids()
+        if not sel:
+            return
+        ids_str = " ".join(sel)
+        script = f"""
 set -e
-echo '=== 正在配置上海交大 Flathub 国内镜像 ==='
+echo '=== 正在配置国内高速软件源（上海交大镜像） ==='
 if ! flatpak remotes | grep -q '^flathub'; then
   sudo flatpak remote-add --if-not-exists flathub https://mirror.sjtu.edu.cn/flathub/flathub.flatpakrepo
 else
   sudo flatpak remote-modify flathub --url=https://mirror.sjtu.edu.cn/flathub
 fi
-echo '=== 正在安装: $CHOICES ==='
-sudo flatpak install -y flathub $CHOICES
+echo '=== 正在下载并安装所选软件 ==='
+sudo flatpak install -y flathub {ids_str}
 echo ''
-echo '=== 全部完成！可在开始菜单中找到新安装的软件。==='
+echo '=== 全部安装完成！可在开始菜单中找到新软件。==='
 read -r -p '按回车键关闭窗口...' _
-"
+"""
+        subprocess.Popen(["xfce4-terminal", "--title=正在安装常用软件...", "-x", "bash", "-c", script])
+        Gtk.main_quit()
+
+
+if __name__ == "__main__":
+    win = AppInstaller()
+    win.show_all()
+    Gtk.main()

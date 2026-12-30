@@ -1,11 +1,17 @@
 [Default Applications]
-text/html=org.mozilla.firefox.desktop
 x-scheme-handler/http=org.mozilla.firefox.desktop
 x-scheme-handler/https=org.mozilla.firefox.desktop
+text/html=org.mozilla.firefox.desktop
 application/pdf=org.mozilla.firefox.desktop
-text/plain=pluma.desktop
-image/png=eom.desktop
-image/jpeg=eom.desktop
+inode/directory=thunar.desktop
+text/plain=org.xfce.mousepad.desktop
+image/png=org.xfce.ristretto.desktop
+image/jpeg=org.xfce.ristretto.desktop
+image/gif=org.xfce.ristretto.desktop
+image/webp=org.xfce.ristretto.desktop
 video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
 audio/mpeg=mpv.desktop
-inode/directory=caja-folder-handler.desktop
+application/zip=xarchiver.desktop
+application/x-tar=xarchiver.desktop
+application/x-7z-compressed=xarchiver.desktop
