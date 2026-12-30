@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Network Connections
+Name[zh_CN]=网络连接
+Comment=Configure wired, Wi-Fi and VPN connections
+Comment[zh_CN]=管理有线、Wi-Fi 和 VPN 网络连接
+Exec=nm-connection-editor
+Icon=preferences-system-network
+Terminal=false
+Categories=GTK;Settings;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;Network;
+StartupNotify=true

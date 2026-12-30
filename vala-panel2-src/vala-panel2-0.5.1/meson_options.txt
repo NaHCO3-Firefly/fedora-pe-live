@@ -1,2 +1,0 @@
-option('drawing', type: 'boolean', value: true, description: 'Enables drawing plugins, like CPU Graph plot')
-option('wnck', type: 'feature', value: 'auto', description: 'Enables wnck-related plugins, like taskbar and pager')

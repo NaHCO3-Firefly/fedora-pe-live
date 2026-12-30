@@ -15,7 +15,7 @@ cat > /etc/adjtime << 'ADJ'
 LOCAL
 ADJ
 
-# Detect laptop hardware: enable mate-power-manager battery tray ONLY on laptops!
+# Detect laptop hardware: enable xfce4-power-manager battery tray ONLY on laptops!
 IS_LAPTOP=0
 for b in /sys/class/power_supply/BAT*; do
   if [ -e "$b" ]; then IS_LAPTOP=1; fi
@@ -26,14 +26,14 @@ if [ "$IS_LAPTOP" -eq 0 ] && [ -r /sys/class/dmi/id/chassis_type ]; then
     8|9|10|11|14|30|31|32) IS_LAPTOP=1 ;;
   esac
 fi
-if [ -f /etc/xdg/autostart/mate-power-manager.desktop ]; then
-  sed -i '/^Hidden=/d; /^X-MATE-Autostart-enabled=/d' /etc/xdg/autostart/mate-power-manager.desktop
+if [ -f /etc/xdg/autostart/xfce4-power-manager.desktop ]; then
+  sed -i '/^Hidden=/d; /^X-XFCE-Autostart-enabled=/d' /etc/xdg/autostart/xfce4-power-manager.desktop
   if [ "$IS_LAPTOP" -eq 1 ]; then
-    printf "Hidden=false\nX-MATE-Autostart-enabled=true\n" >> /etc/xdg/autostart/mate-power-manager.desktop
-    echo "=== Laptop detected: enabled mate-power-manager battery tray ==="
+    printf "Hidden=false\nX-XFCE-Autostart-enabled=true\n" >> /etc/xdg/autostart/xfce4-power-manager.desktop
+    echo "=== Laptop detected: enabled xfce4-power-manager battery tray ==="
   else
-    printf "Hidden=true\nX-MATE-Autostart-enabled=false\n" >> /etc/xdg/autostart/mate-power-manager.desktop
-    echo "=== Desktop/VM detected (no battery): keeping mate-power-manager disabled ==="
+    printf "Hidden=true\nX-XFCE-Autostart-enabled=false\n" >> /etc/xdg/autostart/xfce4-power-manager.desktop
+    echo "=== Desktop/VM detected (no battery): keeping xfce4-power-manager disabled ==="
   fi
 fi
 

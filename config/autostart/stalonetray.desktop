@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=System Tray (stalonetray)
-Exec=sh -c "sleep 4; exec stalonetray"
-OnlyShowIn=MATE;
-NoDisplay=true
-X-MATE-Autostart-Phase=Applications
-X-MATE-Autostart-Notify=false
-X-MATE-AutoRestart=true

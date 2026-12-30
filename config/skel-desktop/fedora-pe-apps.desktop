@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=装机必备
+Name[zh_CN]=装机必备
+Comment=一键勾选安装微信、QQ、WPS、VS Code（国内 Flathub 镜像）
+Exec=/usr/bin/fedora-pe-apps
+Icon=system-software-install
+Categories=System;PackageManager;
+Terminal=false

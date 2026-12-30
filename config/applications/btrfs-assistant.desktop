@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name[zh_CN]=系统备份与还原
+Name=Btrfs Assistant
+Comment=Change system settings
+Exec=btrfs-assistant-launcher
+Terminal=false
+Type=Application
+Icon=btrfs-assistant
+Categories=System;Settings;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;
+NoDisplay=false
+Comment[zh_CN]=管理 Btrfs 系统快照与还原

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Trust Preinstalled Desktop Launchers
+Name[zh_CN]=标记预装桌面图标为受信任
+Exec=/usr/libexec/fedora-pe-trust-desktop.sh
+OnlyShowIn=XFCE;
+Terminal=false
+NoDisplay=true
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
+X-XFCE-Autostart-enabled=true

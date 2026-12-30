@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Switch Light/Dark Theme
+Name[zh_CN]=切换亮/暗主题
+Comment=Toggle between Light and Dark themes
+Comment[zh_CN]=在亮色与暗色主题间一键切换
+Exec=/usr/bin/switch-theme
+Icon=preferences-desktop-theme
+Categories=Settings;DesktopSettings;
